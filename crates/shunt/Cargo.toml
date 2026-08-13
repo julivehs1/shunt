@@ -1,0 +1,31 @@
+[package]
+name = "shunt"
+description = "Power profiler UI for the Nordic PPK2"
+version.workspace = true
+edition.workspace = true
+# Not the workspace's plain MIT: this crate embeds Inter and JetBrains Mono,
+# and the OFL requires the Font Software stay under the OFL and no other
+# license. The driver crate bundles nothing and remains MIT. See ../../LICENSE.
+license = "MIT AND OFL-1.1"
+repository.workspace = true
+rust-version.workspace = true
+readme = "../../README.md"
+keywords = ["ppk2", "nordic", "power", "profiler", "iced"]
+categories = ["hardware-support", "embedded", "visualization"]
+
+[[bin]]
+name = "shunt"
+path = "src/main.rs"
+
+[dependencies]
+ppk2.workspace = true
+iced = { version = "0.14", features = ["canvas", "tokio"] }
+rfd = "0.17"
+thiserror.workspace = true
+# iced already runs on tokio (see its `tokio` feature above); this is the same
+# runtime, named directly so `spawn_blocking` is reachable. Opening a PPK2 is
+# blocking serial I/O and must not run on the UI thread.
+tokio = { version = "1", features = ["rt"] }
+
+[lints]
+workspace = true

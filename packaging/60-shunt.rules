@@ -1,0 +1,25 @@
+# Nordic Semiconductor Power Profiler Kit II — access for the desktop user.
+#
+# The PPK2 enumerates as a composite device with two CDC ACM interfaces. Only
+# one of them answers commands, and which one is not fixed, so both are matched
+# here; `Ppk2::open_first()` probes them and keeps the one that replies.
+#
+# Two independent paths to access, because they cover different situations:
+#
+#   TAG+="uaccess"   grants the user at the active local seat an ACL on the
+#                    device. Nothing to configure, no group, no re-login — this
+#                    is the path that makes the app work out of the box.
+#
+#   GROUP/MODE       covers the cases uaccess deliberately does not: an SSH
+#                    session, a system service, a user who is not at the seat.
+#
+# The 60- prefix is load-bearing. systemd's 73-seat-late.rules is what turns
+# TAG=="uaccess" into an ACL, so this file has to be read before it; a 99-
+# prefix parses without complaint and silently never grants anything.
+#
+# On distributions where the serial group is `uucp` rather than `dialout`
+# (Arch, and derivatives) udev logs an unknown-group warning and leaves the
+# ownership alone. Access still works via uaccess; change GROUP below if you
+# want the group path too.
+
+SUBSYSTEM=="tty", SUBSYSTEMS=="usb", ATTRS{idVendor}=="1915", ATTRS{idProduct}=="c00a", TAG+="uaccess", GROUP="dialout", MODE="0660"

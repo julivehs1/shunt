@@ -1,0 +1,21 @@
+[package]
+name = "ppk2"
+description = "Driver for Nordic Semiconductor's Power Profiler Kit II"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+# The workspace README is the crate's README: everything it says about the
+# protocol, the accuracy cross-check and the 400 kB/s stream is about this
+# crate, and a second copy here would be the one that goes stale.
+readme = "../../README.md"
+keywords = ["ppk2", "nordic", "power", "current", "serial"]
+categories = ["hardware-support", "embedded", "science"]
+
+[dependencies]
+serialport.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

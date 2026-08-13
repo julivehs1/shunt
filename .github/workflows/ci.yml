@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  # The workspace lint list is the standard, so a warning is a build failure
+  # here. Set once for the whole job rather than repeated per step, so a new
+  # step cannot quietly opt out of it.
+  RUSTFLAGS: -D warnings
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      # iced needs a system GL/windowing stack to link, and rfd pulls in GTK for
+      # the file dialogs. Neither is used by the tests — they are link-time
+      # requirements of the GUI crate.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libudev-dev libgtk-3-dev
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      # --all-targets so tests, examples and both binaries are linted too. The
+      # `roundtrip` binary in particular is easy to leave broken, because
+      # nothing else builds it.
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets
+
+      - name: Test
+        run: cargo test --workspace
+
+      # The driver crate must stay usable without the GUI: it is the half of
+      # this repository that is worth depending on, and a stray `use` of a GUI
+      # type would only show up here.
+      - name: Driver builds alone
+        run: cargo build -p ppk2
+
+      # `RUSTFLAGS` does not reach rustdoc, so a broken intra-doc link builds
+      # green everywhere else and only shows up on docs.rs, after publishing.
+      # The prose in this crate carries a lot of the explanation; a link in it
+      # that points nowhere is a defect like any other.
+      - name: Docs
+        run: cargo doc --workspace --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  # `rust-version` in the manifest is a promise to anyone whose toolchain is not
+  # the newest one. Kept in its own job so it fails as "MSRV broke" rather than
+  # as one red step among six, and `--all-targets` because an example that needs
+  # a newer compiler breaks `cargo install` just as thoroughly as the library
+  # would.
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@1.88
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libudev-dev libgtk-3-dev
+
+      # `check`, not `clippy`: the question here is whether the code compiles on
+      # 1.88, and an old clippy's opinion about style is a different question
+      # that would make this job fail for the wrong reason.
+      - name: Check on the declared MSRV
+        run: cargo check --workspace --all-targets

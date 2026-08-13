@@ -1,0 +1,8 @@
+target/
+
+# Captures. The app writes sessions and CSV exports wherever the file dialog was
+# last pointed, which when it is launched with `cargo run` is this directory. A
+# capture is measurement data from one device on one afternoon — never something
+# this repository should carry.
+*.ppk2
+*.csv

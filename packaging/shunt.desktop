@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=shunt
+GenericName=Power Profiler
+Comment=Measure current draw with the Nordic Power Profiler Kit II
+Exec=shunt
+Icon=shunt
+Terminal=false
+Categories=Development;Electronics;Engineering;
+Keywords=PPK2;power;current;profiler;Nordic;measurement;
+StartupNotify=true

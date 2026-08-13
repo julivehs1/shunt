@@ -1,0 +1,55 @@
+[workspace]
+resolver = "2"
+members = ["crates/ppk2", "crates/shunt"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/julivehs1/shunt"
+# The highest floor among the dependencies is iced's 1.88; nothing here needs
+# more. Checked rather than inferred — `cargo +1.88 check --workspace
+# --all-targets` is clean, and CI repeats it so the claim cannot rot.
+rust-version = "1.88"
+
+[workspace.dependencies]
+# Path only, and no version requirement — which is also what makes this
+# workspace unpublishable as it stands. `ppk2` is taken on crates.io by
+# hdoordt/ppk2-rs (credited in the README), so adding a version here does not
+# point at this driver, it points at a stranger's. Publishing means renaming the
+# package first; until that decision is made, the omission is the safer state.
+ppk2 = { path = "crates/ppk2" }
+serialport = "4.9"
+thiserror = "2.0"
+
+# The standard the code already holds itself to, stated so it survives a
+# distracted afternoon. Everything here was clean when it was switched on — a
+# warning from this list is a regression, not a backlog item.
+[workspace.lints.rust]
+# Nothing in either crate needs it. `forbid` rather than `deny` so it cannot be
+# switched off locally with an `allow` and go unnoticed in review.
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+# A `panic!` reachable from a released build is the one failure this program
+# cannot report: it takes the capture with it. Tests and examples are exempt via
+# `clippy.toml` — an assertion that unwraps is saying exactly what it means.
+unwrap_used = "warn"
+expect_used = "warn"
+checked_conversions = "warn"
+semicolon_if_nothing_returned = "warn"
+explicit_iter_loop = "warn"
+needless_pass_by_value = "warn"
+doc_markdown = "warn"
+
+# Deliberately *not* enabled: `cast_lossless` and `cast_possible_truncation`.
+# Both fire around seventy times here, on conversions that are the substance of
+# the code rather than an oversight — ADC counts to volts, bucket sums to a
+# plotted f32, sample indices to pixel columns. Every one would need an
+# `#[allow]`, and a lint that is allowed everywhere is worse than an absent one:
+# it trains the reader to skip the annotation that would have marked a real
+# case. Where a narrowing conversion genuinely can fail, the code uses
+# `try_from` and says so.

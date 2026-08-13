@@ -1,0 +1,6 @@
+# `unwrap_used` and `expect_used` are warned on across the workspace, because a
+# panic in the running application takes the capture with it. Neither concern
+# applies to a test — an unwrap there *is* the assertion, and rewriting it as
+# error handling only hides which line failed.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
